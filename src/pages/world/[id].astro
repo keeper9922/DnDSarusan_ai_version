@@ -1,0 +1,30 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import { published, hrefFor } from '../../lib/content';
+import { worldCategory } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const articles = await published('world');
+  return articles.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const related = (await published('world'))
+  .filter((a) => a.id !== entry.id && a.data.category === entry.data.category)
+  .map((a) => ({ href: hrefFor('world', a.id), title: a.data.title }));
+---
+
+<EntryLayout
+  title={entry.data.title}
+  eyebrow={worldCategory[entry.data.category]}
+  summary={entry.data.summary}
+  breadcrumbs={[{ href: url('/world/'), title: 'История мира' }]}
+>
+  <Content />
+  <Facts slot="aside" facts={[{ label: 'Ещё в разделе', links: related }]} image={entry.data.image && url(entry.data.image)} />
+</EntryLayout>

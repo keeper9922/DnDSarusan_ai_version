@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, hrefFor, byTitle } from '../../lib/content';
+import { factionStatus, factionType, badge } from '../../lib/labels';
+import { changesFor, current } from '../../lib/world-state';
+
+const factions = (await published('factions')).sort(byTitle);
+const cards = await Promise.all(
+  factions.map(async (f) => ({
+    f,
+    status: String(current(await changesFor('factions', f.id), 'status', f.data.status)),
+  })),
+);
+---
+
+<BaseLayout title="Фракции">
+  <PageHeader title="Фракции" summary="Государства, гильдии, ордены, религии и культы." />
+
+  {cards.length === 0 && <p class="empty">Фракций пока нет.</p>}
+
+  <div class="card-grid">
+    {cards.map(({ f, status }) => (
+      <EntityCard
+        href={hrefFor('factions', f.id)}
+        title={f.data.title}
+        meta={factionType[f.data.type]}
+        summary={f.data.summary}
+        image={f.data.image}
+        badges={[badge(factionStatus, status)]}
+      />
+    ))}
+  </div>
+</BaseLayout>

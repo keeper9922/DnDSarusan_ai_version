@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntityCard from '../components/common/EntityCard.astro';
+import { sections, campaignStatus, badge } from '../lib/labels';
+import { published, hrefFor } from '../lib/content';
+import { compareDates, formatWorldDate } from '../lib/calendar';
+import { url } from '../lib/url';
+
+const counts: Record<string, number> = {
+  world: (await published('world')).length,
+  locations: (await published('locations')).length,
+  factions: (await published('factions')).length,
+  npcs: (await published('npcs')).length,
+  deities: (await published('deities')).length,
+  timeline: (await published('events')).length,
+  campaigns: (await published('campaigns')).length,
+  characters: (await published('characters')).length,
+};
+
+const campaigns = (await published('campaigns')).filter((c) => c.data.status === 'active');
+const latestEvents = (await published('events'))
+  .sort((a, b) => compareDates(b.data.date, a.data.date))
+  .slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <h1 class="hero__title">Сарусан</h1>
+    <p class="hero__lead">
+      Энциклопедия мира и журнал кампаний. Все команды играют в одном мире: события одной истории
+      отражаются в остальных.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Разделы</h2>
+    <div class="card-grid">
+      {sections.map((section) => (
+        <EntityCard
+          href={url(section.href)}
+          title={section.label}
+          summary={section.description}
+          meta={counts[section.key] !== undefined ? `Записей: ${counts[section.key]}` : undefined}
+        />
+      ))}
+    </div>
+  </section>
+
+  {campaigns.length > 0 && (
+    <section class="section">
+      <h2>Текущие кампании</h2>
+      <div class="card-grid">
+        {campaigns.map((c) => (
+          <EntityCard
+            href={hrefFor('campaigns', c.id)}
+            title={c.data.title}
+            summary={c.data.summary}
+            meta={c.data.currentDate ? `Сейчас: ${formatWorldDate(c.data.currentDate)}` : undefined}
+            badges={[badge(campaignStatus, c.data.status)]}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {latestEvents.length > 0 && (
+    <section class="section">
+      <div class="section__title">
+        <h2>Последние события</h2>
+        <a href={url('/timeline/')}>Вся хронология</a>
+      </div>
+      <ul class="timeline">
+        {latestEvents.map((e) => (
+          <li class:list={['timeline__item', `timeline__item--${e.data.scope}`, `timeline__item--${e.data.origin}`]}>
+            <p class="timeline__date">{formatWorldDate(e.data.date)}</p>
+            <h3 class="timeline__title"><a href={hrefFor('events', e.id)}>{e.data.title}</a></h3>
+            {e.data.summary && <p class="timeline__body">{e.data.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>

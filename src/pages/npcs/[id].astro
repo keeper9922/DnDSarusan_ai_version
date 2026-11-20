@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import Badge from '../../components/common/Badge.astro';
+import ChangeHistory from '../../components/lore/ChangeHistory.astro';
+import { published, resolveRef, resolveRefs } from '../../lib/content';
+import { npcStatus, badge } from '../../lib/labels';
+import { changesFor, current, type Change } from '../../lib/world-state';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const npcs = await published('npcs');
+  return npcs.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const changes = await changesFor('npcs', entry.id);
+const status = badge(npcStatus, String(current(changes, 'status', data.status)));
+const location = await resolveRef(data.location);
+
+const describe = (c: Change) =>
+  c.field === 'status' ? `Статус: ${badge(npcStatus, String(c.value)).label}` : `${c.field}: ${c.value}`;
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow="Неигровой персонаж"
+  summary={data.summary}
+  breadcrumbs={[{ href: url('/npcs/'), title: 'Персонажи' }]}
+>
+  <Badge slot="header" {...status} />
+  <Content />
+  <Fragment slot="aside">
+    <Facts
+      image={data.image && url(data.image)}
+      facts={[
+        { label: 'Также известен', value: data.aliases.join(', ') },
+        { label: 'Раса', value: data.race },
+        { label: 'Статус', value: status.label },
+        { label: 'Фракции', links: await resolveRefs(data.factions) },
+        { label: 'Где находится', links: location ? [location] : [] },
+        { label: 'Встречали', links: await resolveRefs(data.metBy) },
+      ]}
+    />
+    <ChangeHistory changes={changes} describe={describe} />
+  </Fragment>
+</EntryLayout>

@@ -1,0 +1,33 @@
+---
+// История изменений сущности по событиям хронологии.
+import { hrefFor } from '../../lib/content';
+import { formatWorldDate } from '../../lib/calendar';
+import type { Change } from '../../lib/world-state';
+
+interface Props {
+  changes: Change[];
+  // Перевод значений для показа, например { status: npcStatus }.
+  describe?: (change: Change) => string;
+}
+
+const { changes, describe = (c: Change) => `${c.field}: ${c.value}` } = Astro.props;
+---
+
+{changes.length > 0 && (
+  <section class="panel">
+    <h2 class="panel__title">Изменения</h2>
+    <ul class="timeline">
+      {changes.map((change) => (
+        <li class="timeline__item">
+          <p class="timeline__date">{formatWorldDate(change.event.date)}</p>
+          <p>
+            {describe(change)}
+            {change.note && <span class="muted"> — {change.note}</span>}
+            <br />
+            <a href={hrefFor('events', change.event.id)}>{change.event.title}</a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

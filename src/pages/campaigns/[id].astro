@@ -1,0 +1,103 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import Badge from '../../components/common/Badge.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, resolveRef, hrefFor, refIds, byTitle } from '../../lib/content';
+import { campaignStatus, characterStatus, badge } from '../../lib/labels';
+import { compareDates, formatWorldDate } from '../../lib/calendar';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const campaigns = await published('campaigns');
+  return campaigns.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const startLocation = await resolveRef(data.startLocation);
+
+const characters = (await published('characters')).filter((c) => c.data.campaign.id === entry.id).sort(byTitle);
+
+const sessions = (await published('sessions'))
+  .filter((s) => s.data.campaign.id === entry.id)
+  .sort((a, b) => b.data.number - a.data.number);
+
+const causedEvents = (await published('events'))
+  .filter((e) => refIds(e.data.causedBy).includes(entry.id))
+  .sort((a, b) => compareDates(a.data.date, b.data.date))
+  .map((e) => ({ href: hrefFor('events', e.id), title: e.data.title }));
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow="Кампания"
+  summary={data.summary}
+  breadcrumbs={[{ href: url('/campaigns/'), title: 'Кампании' }]}
+>
+  <Badge slot="header" {...badge(campaignStatus, data.status)} />
+  <Content />
+
+  <Fragment slot="after">
+    <section class="section">
+      <h2>Персонажи</h2>
+      {characters.length === 0 ? (
+        <p class="empty">Персонажи пока не добавлены.</p>
+      ) : (
+        <div class="card-grid">
+          {characters.map((c) => (
+            <EntityCard
+              href={hrefFor('characters', c.id)}
+              title={c.data.title}
+              meta={[c.data.race, c.data.class].filter(Boolean).join(', ')}
+              summary={`Игрок: ${c.data.player}`}
+              image={c.data.image}
+              badges={[badge(characterStatus, c.data.status)]}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+
+    <section class="section">
+      <h2>Сессии</h2>
+      {sessions.length === 0 ? (
+        <p class="empty">Отчётов о сессиях пока нет.</p>
+      ) : (
+        <ul class="timeline">
+          {sessions.map((s) => (
+            <li class="timeline__item">
+              <p class="timeline__date">
+                Сессия {s.data.number}
+                {s.data.playedOn && ` · ${s.data.playedOn.toLocaleDateString('ru-RU')}`}
+                {s.data.worldDate && ` · ${formatWorldDate(s.data.worldDate)}`}
+              </p>
+              <h3 class="timeline__title"><a href={hrefFor('sessions', s.id)}>{s.data.title}</a></h3>
+              {s.data.summary && <p class="timeline__body">{s.data.summary}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </Fragment>
+
+  <Fragment slot="aside">
+    <Facts
+      image={data.image && url(data.image)}
+      facts={[
+        { label: 'Игроки', value: data.players.join(', ') },
+        { label: 'Начало', value: data.startDate && formatWorldDate(data.startDate) },
+        { label: 'Сейчас', value: data.currentDate && formatWorldDate(data.currentDate) },
+        { label: 'Старт', links: startLocation ? [startLocation] : [] },
+        { label: 'Повлияла на', links: causedEvents },
+      ]}
+    >
+      <p style="margin: 12px 0 0">
+        <a href={`${url('/timeline/')}?campaign=${entry.id}`}>Хронология глазами команды</a>
+      </p>
+    </Facts>
+  </Fragment>
+</EntryLayout>

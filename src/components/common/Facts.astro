@@ -1,0 +1,36 @@
+---
+// Панель фактов: подпись — значение. Пустые строки не выводятся.
+import LinkList from './LinkList.astro';
+import type { Link } from '../../lib/content';
+
+export interface Fact {
+  label: string;
+  value?: string | number;
+  links?: Link[];
+}
+
+interface Props {
+  title?: string;
+  facts: Fact[];
+  image?: string;
+}
+
+const { title, facts, image } = Astro.props;
+const visible = facts.filter((f) => (f.links && f.links.length > 0) || (f.value !== undefined && f.value !== ''));
+---
+
+<section class="panel">
+  {image && <img class="panel__image" src={image} alt="" />}
+  {title && <h2 class="panel__title">{title}</h2>}
+  {visible.length > 0 && (
+    <dl class="facts">
+      {visible.map((fact) => (
+        <>
+          <dt>{fact.label}</dt>
+          <dd>{fact.links ? <LinkList links={fact.links} /> : fact.value}</dd>
+        </>
+      ))}
+    </dl>
+  )}
+  <slot />
+</section>

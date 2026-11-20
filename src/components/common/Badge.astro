@@ -1,0 +1,12 @@
+---
+import type { Tone } from '../../lib/labels';
+
+interface Props {
+  label: string;
+  tone?: Tone | 'plain';
+}
+
+const { label, tone = 'neutral' } = Astro.props;
+---
+
+<span class:list={['badge', tone !== 'neutral' && `badge--${tone}`]}>{label}</span>

@@ -1,0 +1,34 @@
+---
+// Рекурсивное дерево локаций: континент → регион → город → ...
+import { hrefFor } from '../../lib/content';
+import { locationType } from '../../lib/labels';
+
+interface Node {
+  id: string;
+  title: string;
+  type: string;
+  parent?: string;
+}
+
+interface Props {
+  nodes: Node[];
+  parent?: string;
+}
+
+const { nodes, parent } = Astro.props;
+const level = nodes
+  .filter((n) => n.parent === parent)
+  .sort((a, b) => a.title.localeCompare(b.title, 'ru'));
+---
+
+{level.length > 0 && (
+  <ul class="tree">
+    {level.map((node) => (
+      <li>
+        <a href={hrefFor('locations', node.id)}>{node.title}</a>
+        <span class="tree__type">{locationType[node.type]}</span>
+        <Astro.self nodes={nodes} parent={node.id} />
+      </li>
+    ))}
+  </ul>
+)}

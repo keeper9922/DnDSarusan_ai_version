@@ -1,0 +1,53 @@
+---
+// Отчёт о сессии. id содержит папку кампании: example-party/01.
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import { published, resolveRef, resolveRefs, hrefFor } from '../../lib/content';
+import { formatWorldDate } from '../../lib/calendar';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const sessions = await published('sessions');
+  return sessions.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const campaign = await resolveRef(data.campaign);
+const siblings = (await published('sessions'))
+  .filter((s) => s.data.campaign.id === data.campaign.id)
+  .sort((a, b) => a.data.number - b.data.number);
+const index = siblings.findIndex((s) => s.id === entry.id);
+const prev = siblings[index - 1];
+const next = siblings[index + 1];
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow={`Сессия ${data.number}`}
+  summary={data.summary}
+  breadcrumbs={[
+    { href: url('/campaigns/'), title: 'Кампании' },
+    ...(campaign ? [campaign] : []),
+  ]}
+>
+  <Content />
+
+  <nav class="filters" slot="after" aria-label="Соседние сессии" style="margin-top: 32px">
+    {prev && <a class="button" href={hrefFor('sessions', prev.id)}>← {prev.data.title}</a>}
+    {next && <a class="button" href={hrefFor('sessions', next.id)}>{next.data.title} →</a>}
+  </nav>
+
+  <Facts
+    slot="aside"
+    facts={[
+      { label: 'Кампания', links: campaign ? [campaign] : [] },
+      { label: 'Дата игры', value: data.playedOn?.toLocaleDateString('ru-RU') },
+      { label: 'В мире', value: data.worldDate && formatWorldDate(data.worldDate) },
+      { label: 'События', links: await resolveRefs(data.events) },
+    ]}
+  />
+</EntryLayout>

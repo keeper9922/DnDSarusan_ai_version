@@ -1,0 +1,135 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/common/PageHeader.astro';
+import Badge from '../components/common/Badge.astro';
+import LinkList from '../components/common/LinkList.astro';
+import { published, resolveRefs, refIds, byTitle } from '../lib/content';
+import { eventScope } from '../lib/labels';
+import { compareDates, formatRange, eraOf } from '../lib/calendar';
+
+const campaigns = (await published('campaigns')).sort(byTitle);
+
+const events = await Promise.all(
+  (await published('events'))
+    .sort((a, b) => compareDates(a.data.date, b.data.date))
+    .map(async (event) => ({
+      event,
+      Content: (await render(event)).Content,
+      causedBy: await resolveRefs(event.data.causedBy),
+      related: await resolveRefs([...event.data.locations, ...event.data.factions, ...event.data.npcs]),
+    })),
+);
+
+// Разделители эпох в ленте
+let lastEra = '';
+const withEra = events.map((item) => {
+  const era = eraOf(item.event.data.date.year).name;
+  const showEra = era !== lastEra;
+  lastEra = era;
+  return { ...item, era: showEra ? era : undefined };
+});
+---
+
+<BaseLayout title="Хронология">
+  <PageHeader
+    title="Хронология"
+    summary="События мира по внутриигровому календарю. Выберите команду, чтобы увидеть мир таким, каким его знают её персонажи."
+  />
+
+  {campaigns.length > 0 && (
+    <div class="filters" role="group" aria-label="Чьими глазами смотреть">
+      <button class="button" type="button" data-campaign="" aria-pressed="true">Все события</button>
+      {campaigns.map((c) => (
+        <button class="button" type="button" data-campaign={c.id} aria-pressed="false">{c.data.title}</button>
+      ))}
+    </div>
+  )}
+
+  {events.length === 0 && <p class="empty">Событий пока нет.</p>}
+
+  <ol class="timeline">
+    {withEra.map(({ event, Content, causedBy, related, era }) => (
+      <>
+        {era && (
+          <li class="timeline__era" data-era>
+            <h2>{era}</h2>
+          </li>
+        )}
+        <li
+          id={event.id}
+          class:list={['timeline__item', `timeline__item--${event.data.scope}`, `timeline__item--${event.data.origin}`]}
+          data-scope={event.data.scope}
+          data-caused={refIds(event.data.causedBy).join(' ')}
+          data-known={event.data.knownBy === 'all' ? 'all' : refIds(event.data.knownBy).join(' ')}
+        >
+          <p class="timeline__date">{formatRange(event.data.date, event.data.endDate)}</p>
+          <h3 class="timeline__title">{event.data.title}</h3>
+          <div class="filters" style="margin-bottom: 8px">
+            <Badge label={eventScope[event.data.scope]} tone={event.data.scope === 'global' ? 'warning' : 'neutral'} />
+            {event.data.origin === 'party' && <Badge label="Действия игроков" tone="plain" />}
+          </div>
+          <div class="timeline__body prose">
+            <Content />
+          </div>
+          {causedBy.length > 0 && (
+            <p class="muted">Причина: <LinkList links={causedBy} /></p>
+          )}
+          {related.length > 0 && (
+            <p class="muted">Связано: <LinkList links={related} /></p>
+          )}
+        </li>
+      </>
+    ))}
+  </ol>
+</BaseLayout>
+
+<style>
+  .timeline__era {
+    position: relative;
+    margin: 8px 0 20px -28px;
+    padding-left: 28px;
+    background: var(--color-page);
+  }
+
+  .timeline__era h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: var(--color-text-muted);
+  }
+</style>
+
+<script>
+  // Фильтр «глазами команды»: показывает общеизвестные события и то, что знает
+  // выбранная команда. Локальные события других команд скрываются.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-campaign]');
+  const items = document.querySelectorAll<HTMLElement>('.timeline__item[data-scope]');
+
+  function apply(campaign: string) {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.campaign === campaign));
+    }
+    for (const item of items) {
+      if (!campaign) {
+        item.hidden = false;
+        continue;
+      }
+      const known = item.dataset.known === 'all' || (item.dataset.known ?? '').split(' ').includes(campaign);
+      const caused = (item.dataset.caused ?? '').split(' ').includes(campaign);
+      const isLocal = item.dataset.scope === 'campaign';
+      item.hidden = !(caused || (known && !isLocal));
+    }
+    const params = new URLSearchParams(location.search);
+    if (campaign) params.set('campaign', campaign);
+    else params.delete('campaign');
+    const query = params.toString();
+    history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => apply(button.dataset.campaign ?? ''));
+  }
+
+  const initial = new URLSearchParams(location.search).get('campaign');
+  if (initial && [...buttons].some((b) => b.dataset.campaign === initial)) apply(initial);
+</script>

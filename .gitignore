@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/workspace.xml
+# Исходник карты большого размера; в репозиторий попадают только тайлы
+scripts/source-map/
+
+# Материалы мастера: сценарии глав и секреты антагонистов. Не публикуются.
+private/

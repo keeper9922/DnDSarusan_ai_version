@@ -1,0 +1,51 @@
+---
+import { render, getEntry } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import Badge from '../../components/common/Badge.astro';
+import CharacterSheet from '../../components/character/CharacterSheet.astro';
+import { published, resolveRef } from '../../lib/content';
+import { characterStatus, badge } from '../../lib/labels';
+import { summarizeSheet } from '../../lib/lss';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const characters = await published('characters');
+  return characters.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const campaign = await resolveRef(data.campaign);
+const origin = await resolveRef(data.origin);
+const sheetEntry = data.sheet ? await getEntry(data.sheet) : undefined;
+const sheet = sheetEntry ? summarizeSheet(sheetEntry.data) : undefined;
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow={[data.race, data.class].filter(Boolean).join(', ') || 'Персонаж игрока'}
+  summary={data.summary}
+  breadcrumbs={[{ href: url('/characters/'), title: 'Герои' }]}
+>
+  <Badge slot="header" {...badge(characterStatus, data.status)} />
+
+  <h2>Предыстория</h2>
+  <Content />
+
+  <Fragment slot="aside">
+    <Facts
+      image={data.image && url(data.image)}
+      facts={[
+        { label: 'Игрок', value: data.player },
+        { label: 'Кампания', links: campaign ? [campaign] : [] },
+        { label: 'Раса', value: data.race },
+        { label: 'Класс', value: data.class },
+        { label: 'Родина', links: origin ? [origin] : [] },
+      ]}
+    />
+    {sheet && <CharacterSheet sheet={sheet} />}
+  </Fragment>
+</EntryLayout>

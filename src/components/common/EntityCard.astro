@@ -1,0 +1,29 @@
+---
+import Badge from './Badge.astro';
+import type { Tone } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+interface Props {
+  href: string;
+  title: string;
+  meta?: string;
+  summary?: string;
+  image?: string;
+  badges?: { label: string; tone?: Tone | 'plain' }[];
+}
+
+const { href, title, meta, summary, image, badges = [] } = Astro.props;
+---
+
+<article class="card">
+  {image && <img class="card__image" src={url(image)} alt="" loading="lazy" />}
+  <h3 class="card__title"><a href={href}>{title}</a></h3>
+  {meta && <p class="card__meta">{meta}</p>}
+  {summary && <p class="card__summary">{summary}</p>}
+  <slot />
+  {badges.length > 0 && (
+    <div class="card__footer">
+      {badges.map((b) => <Badge {...b} />)}
+    </div>
+  )}
+</article>

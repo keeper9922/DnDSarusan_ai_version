@@ -1,0 +1,11 @@
+{
+  "mode": "image",
+  "image": {
+    "src": "map/sarusan.svg",
+    "width": 2000,
+    "height": 1500
+  },
+  "tiles": "map/tiles/{z}/{y}/{x}.webp",
+  "minZoom": 0,
+  "maxZoom": 5
+}

@@ -1,0 +1,26 @@
+---
+import type { Link } from '../../lib/content';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  summary?: string;
+  breadcrumbs?: Link[];
+}
+
+const { title, eyebrow, summary, breadcrumbs = [] } = Astro.props;
+---
+
+<header class="page-header">
+  {breadcrumbs.length > 0 && (
+    <nav aria-label="Навигационная цепочка">
+      <ol class="breadcrumbs">
+        {breadcrumbs.map((crumb) => <li><a href={crumb.href}>{crumb.title}</a></li>)}
+      </ol>
+    </nav>
+  )}
+  {eyebrow && <p class="page-header__eyebrow">{eyebrow}</p>}
+  <h1>{title}</h1>
+  {summary && <p class="page-header__summary">{summary}</p>}
+  <slot />
+</header>

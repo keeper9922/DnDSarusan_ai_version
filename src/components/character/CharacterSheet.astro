@@ -1,0 +1,42 @@
+---
+// Краткий лист персонажа из JSON-экспорта Long Story Short.
+import type { SheetSummary } from '../../lib/lss';
+
+interface Props {
+  sheet: SheetSummary;
+}
+
+const { sheet } = Astro.props;
+const rows = [
+  ['Класс', [sheet.className, sheet.subclass].filter(Boolean).join(' / ')],
+  ['Уровень', sheet.level],
+  ['Раса', sheet.race],
+  ['Предыстория', sheet.background],
+].filter(([, value]) => value);
+---
+
+<section class="panel">
+  <h2 class="panel__title">Лист персонажа</h2>
+  {rows.length > 0 && (
+    <dl class="facts" style="margin-bottom: 16px">
+      {rows.map(([label, value]) => (
+        <>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </>
+      ))}
+    </dl>
+  )}
+  {sheet.stats.length > 0 && (
+    <div class="stat-grid">
+      {sheet.stats.map((stat) => (
+        <div class="stat">
+          <span class="stat__label">{stat.label}</span>
+          <span class="stat__mod">{stat.mod}</span>
+          <span class="stat__score">{stat.score}</span>
+        </div>
+      ))}
+    </div>
+  )}
+  <p class="muted" style="margin: 12px 0 0; font-size: 0.8rem">Данные из Long Story Short</p>
+</section>

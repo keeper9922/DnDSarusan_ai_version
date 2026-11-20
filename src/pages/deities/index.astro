@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, hrefFor } from '../../lib/content';
+import { url } from '../../lib/url';
+
+const deities = (await published('deities')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Боги">
+  <PageHeader title="Боги" summary="Пантеон Сарусана.">
+    <a class="button" href={url('/world/domeny/')}>Домены</a>
+  </PageHeader>
+
+  {deities.length === 0 && <p class="empty">Божеств пока нет.</p>}
+
+  <div class="card-grid">
+    {deities.map((d) => (
+      <EntityCard
+        href={hrefFor('deities', d.id)}
+        title={d.data.title}
+        meta={d.data.rank}
+        summary={d.data.symbol && `Символ: ${d.data.symbol}`}
+        image={d.data.image}
+        badges={[{ label: `Домен: ${d.data.domains}`, tone: 'plain' }]}
+      />
+    ))}
+  </div>
+</BaseLayout>

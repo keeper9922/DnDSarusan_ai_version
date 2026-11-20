@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, hrefFor, byTitle } from '../../lib/content';
+import { characterStatus, badge } from '../../lib/labels';
+
+const campaigns = (await published('campaigns')).sort(byTitle);
+const characters = (await published('characters')).sort(byTitle);
+
+const groups = campaigns
+  .map((c) => ({ campaign: c, items: characters.filter((ch) => ch.data.campaign.id === c.id) }))
+  .filter((g) => g.items.length > 0);
+---
+
+<BaseLayout title="Герои">
+  <PageHeader title="Герои" summary="Персонажи игроков и их предыстории." />
+
+  {groups.length === 0 && <p class="empty">Персонажей игроков пока нет.</p>}
+
+  {groups.map(({ campaign, items }) => (
+    <section class="section">
+      <div class="section__title">
+        <h2>{campaign.data.title}</h2>
+        <a href={hrefFor('campaigns', campaign.id)}>О кампании</a>
+      </div>
+      <div class="card-grid">
+        {items.map((c) => (
+          <EntityCard
+            href={hrefFor('characters', c.id)}
+            title={c.data.title}
+            meta={[c.data.race, c.data.class].filter(Boolean).join(', ')}
+            summary={c.data.summary ?? `Игрок: ${c.data.player}`}
+            image={c.data.image}
+            badges={[badge(characterStatus, c.data.status)]}
+          />
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

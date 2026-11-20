@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, hrefFor } from '../../lib/content';
+import { worldCategory } from '../../lib/labels';
+
+const articles = (await published('world')).sort(
+  (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title, 'ru'),
+);
+
+const groups = Object.entries(worldCategory)
+  .map(([key, label]) => ({ key, label, items: articles.filter((a) => a.data.category === key) }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout title="История мира">
+  <PageHeader title="История мира" summary="Космология, эпохи, религии, народы и магия Сарусана." />
+
+  {groups.length === 0 && <p class="empty">Статей пока нет.</p>}
+
+  {groups.map((group) => (
+    <section class="section">
+      <h2>{group.label}</h2>
+      <div class="card-grid">
+        {group.items.map((a) => (
+          <EntityCard href={hrefFor('world', a.id)} title={a.data.title} summary={a.data.summary} image={a.data.image} />
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

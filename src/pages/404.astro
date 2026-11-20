@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/common/PageHeader.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Страница не найдена">
+  <PageHeader
+    title="Страница не найдена"
+    summary="Похоже, эта тропа ещё не нанесена на карту. Возможно, статья переименована или пока не написана."
+  >
+    <a class="button" href={url('/')}>На главную</a>
+  </PageHeader>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorldMap from '../components/map/WorldMap.astro';
+import { mapMarkers } from '../lib/map';
+import { locationType } from '../lib/labels';
+
+const markers = await mapMarkers();
+const groups = Object.entries(locationType)
+  .map(([type, label]) => ({
+    label,
+    items: markers.filter((m) => m.type === type).sort((a, b) => a.title.localeCompare(b.title, 'ru')),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<BaseLayout title="Карта мира" wide>
+  <div class="map-layout">
+    <aside class="map-layout__aside map-index" aria-label="Список локаций">
+      <h1 style="font-size: 1.6rem">Карта мира</h1>
+      {groups.length === 0 && (
+        <p class="muted">
+          На карте пока нет меток. Укажите поле <code>map</code> в файле локации.
+        </p>
+      )}
+      {groups.map((group) => (
+        <>
+          <h3>{group.label}</h3>
+          <ul>
+            {group.items.map((m) => (
+              <li><button type="button" data-focus-location={m.id}>{m.title}</button></li>
+            ))}
+          </ul>
+        </>
+      ))}
+      <p class="muted" style="margin-top: 24px; font-size: 0.8rem" hidden>
+        Чтобы узнать координаты точки для новой локации, откройте карту с параметром
+         <code>?coords</code> и щёлкните по нужному месту.
+      </p>
+    </aside>
+    <WorldMap />
+  </div>
+</BaseLayout>
+
+<script>
+  const mapEl = document.querySelector<HTMLElement>('[data-world-map]');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-focus-location]')) {
+    button.addEventListener('click', () => {
+      mapEl?.dispatchEvent(new CustomEvent('worldmap:focus', { detail: button.dataset.focusLocation }));
+    });
+  }
+</script>

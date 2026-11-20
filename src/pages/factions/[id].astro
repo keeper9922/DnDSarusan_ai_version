@@ -1,0 +1,79 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import Badge from '../../components/common/Badge.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import ChangeHistory from '../../components/lore/ChangeHistory.astro';
+import { published, resolveRef, hrefFor, refIds, byTitle, type Link } from '../../lib/content';
+import { factionStatus, factionType, attitude, badge } from '../../lib/labels';
+import { changesFor, current, type Change } from '../../lib/world-state';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const factions = await published('factions');
+  return factions.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+
+const changes = await changesFor('factions', entry.id);
+const status = badge(factionStatus, String(current(changes, 'status', data.status)));
+const leader = await resolveRef(data.leader);
+const headquarters = await resolveRef(data.headquarters);
+
+const relations = (
+  await Promise.all(
+    data.relations.map(async (r) => {
+      const link = await resolveRef(r.faction);
+      return link && { ...link, title: `${link.title} (${attitude[r.attitude]})` };
+    }),
+  )
+).filter((l): l is Link => Boolean(l));
+
+const members = (await published('npcs'))
+  .filter((npc) => refIds(npc.data.factions).includes(entry.id))
+  .sort(byTitle);
+
+const describe = (c: Change) =>
+  c.field === 'status' ? `Статус: ${badge(factionStatus, String(c.value)).label}` : `${c.field}: ${c.value}`;
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow={factionType[data.type]}
+  summary={data.summary}
+  breadcrumbs={[{ href: url('/factions/'), title: 'Фракции' }]}
+>
+  <Badge slot="header" {...status} />
+  <Content />
+
+  <Fragment slot="after">
+    {members.length > 0 && (
+      <section class="section">
+        <h2>Участники</h2>
+        <div class="card-grid">
+          {members.map((npc) => (
+            <EntityCard href={hrefFor('npcs', npc.id)} title={npc.data.title} meta={npc.data.race} summary={npc.data.summary} />
+          ))}
+        </div>
+      </section>
+    )}
+  </Fragment>
+
+  <Fragment slot="aside">
+    <Facts
+      image={data.image && url(data.image)}
+      facts={[
+        { label: 'Тип', value: factionType[data.type] },
+        { label: 'Статус', value: status.label },
+        { label: 'Лидер', links: leader ? [leader] : [] },
+        { label: 'Резиденция', links: headquarters ? [headquarters] : [] },
+        { label: 'Отношения', links: relations },
+      ]}
+    />
+    <ChangeHistory changes={changes} describe={describe} />
+  </Fragment>
+</EntryLayout>

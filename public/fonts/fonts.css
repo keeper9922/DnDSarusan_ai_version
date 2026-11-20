@@ -1,0 +1,121 @@
+/* Локальные шрифты проекта. Noto Sans подключается из Google Fonts в BaseLayout. */
+
+@font-face {
+    font-family: 'Volbera';
+    src: url('Volbera-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Thin.ttf') format('truetype');
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-ThinItalic.ttf') format('truetype');
+    font-weight: 100;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Light.ttf') format('truetype');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-LightItalic.ttf') format('truetype');
+    font-weight: 300;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Italic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-MediumItalic.ttf') format('truetype');
+    font-weight: 500;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-BoldItalic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-ExtraBoldItalic.ttf') format('truetype');
+    font-weight: 800;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-Black.ttf') format('truetype');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'AlegreyaSansSC';
+    src: url('AlegreyaSansSC/AlegreyaSansSC-BlackItalic.ttf') format('truetype');
+    font-weight: 900;
+    font-style: italic;
+    font-display: swap;
+}

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import LocationTree from '../../components/lore/LocationTree.astro';
+import { published } from '../../lib/content';
+import { url } from '../../lib/url';
+
+const locations = await published('locations');
+const ids = new Set(locations.map((l) => l.id));
+const nodes = locations.map((l) => ({
+  id: l.id,
+  title: l.data.title,
+  type: l.data.type,
+  // Если родитель не найден или в черновике, локация показывается на верхнем уровне.
+  parent: l.data.parent && ids.has(l.data.parent.id) ? l.data.parent.id : undefined,
+}));
+---
+
+<BaseLayout title="География">
+  <PageHeader title="География" summary="Континенты, регионы, города и другие места мира.">
+    <a class="button" href={url('/map/')}>Открыть карту</a>
+  </PageHeader>
+
+  {nodes.length === 0 ? <p class="empty">Локаций пока нет.</p> : <LocationTree nodes={nodes} />}
+</BaseLayout>

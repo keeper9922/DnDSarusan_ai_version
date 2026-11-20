@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/common/SiteHeader.astro';
+import SiteFooter from '../components/common/SiteFooter.astro';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  // Растянуть содержимое на всю ширину без отступов (страница карты).
+  wide?: boolean;
+}
+
+const { title, description = 'Энциклопедия мира Сарусан и журнал кампаний D&D.', wide = false } = Astro.props;
+const pageTitle = title ? `${title} — Сарусан` : 'Сарусан';
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+
+    <!-- Тема применяется до отрисовки, чтобы не было вспышки другой темы -->
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400..700;1,400..700&display=swap" />
+    <link rel="stylesheet" href={url('/fonts/fonts.css')} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">К содержимому</a>
+    <SiteHeader />
+    <main id="main" class:list={['site-main', wide && 'site-main--wide']}>
+      {wide ? <slot /> : <div class="container"><slot /></div>}
+    </main>
+    {!wide && <SiteFooter />}
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, hrefFor, byTitle } from '../../lib/content';
+import { npcStatus, badge } from '../../lib/labels';
+import { changesFor, current } from '../../lib/world-state';
+
+const npcs = (await published('npcs')).sort(byTitle);
+const cards = await Promise.all(
+  npcs.map(async (npc) => {
+    const status = String(current(await changesFor('npcs', npc.id), 'status', npc.data.status));
+    return { npc, status };
+  }),
+);
+---
+
+<BaseLayout title="Персонажи">
+  <PageHeader title="Персонажи" summary="Неигровые персонажи мира. Статус учитывает события всех кампаний." />
+
+  {cards.length === 0 && <p class="empty">Персонажей пока нет.</p>}
+
+  <div class="card-grid">
+    {cards.map(({ npc, status }) => (
+      <EntityCard
+        href={hrefFor('npcs', npc.id)}
+        title={npc.data.title}
+        meta={npc.data.race}
+        summary={npc.data.summary}
+        image={npc.data.image}
+        badges={[badge(npcStatus, status)]}
+      />
+    ))}
+  </div>
+</BaseLayout>

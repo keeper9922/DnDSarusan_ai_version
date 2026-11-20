@@ -1,0 +1,18 @@
+---
+import type { Link } from '../../lib/content';
+
+interface Props {
+  links: Link[];
+  empty?: string;
+}
+
+const { links, empty = '—' } = Astro.props;
+---
+
+{links.length > 0 ? (
+  <ul class="inline-list">
+    {links.map((link) => <li><a href={link.href}>{link.title}</a></li>)}
+  </ul>
+) : (
+  <span class="muted">{empty}</span>
+)}

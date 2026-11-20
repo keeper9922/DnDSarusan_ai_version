@@ -1,0 +1,32 @@
+---
+// Страница отдельной записи: текст статьи слева, панель фактов справа.
+import BaseLayout from './BaseLayout.astro';
+import PageHeader from '../components/common/PageHeader.astro';
+import type { Link } from '../lib/content';
+
+interface Props {
+  title: string;
+  eyebrow?: string;
+  summary?: string;
+  breadcrumbs?: Link[];
+}
+
+const { title, eyebrow, summary, breadcrumbs } = Astro.props;
+---
+
+<BaseLayout title={title} description={summary}>
+  <PageHeader title={title} eyebrow={eyebrow} summary={summary} breadcrumbs={breadcrumbs}>
+    <slot name="header" />
+  </PageHeader>
+  <div class="entry">
+    <div class="entry__main">
+      <article class="prose">
+        <slot />
+      </article>
+      <slot name="after" />
+    </div>
+    <aside class="entry__aside">
+      <slot name="aside" />
+    </aside>
+  </div>
+</BaseLayout>

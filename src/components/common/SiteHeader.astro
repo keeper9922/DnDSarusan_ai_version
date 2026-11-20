@@ -1,0 +1,99 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { navigation } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(url(href));
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-brand" href={url('/')}>Сарусан</a>
+    <nav class="site-nav" aria-label="Разделы сайта">
+      <ul class="site-nav__list">
+        {navigation.map((item, index) => {
+          const active = item.href ? isActive(item.href) : item.items?.some((link) => isActive(link.href));
+          const classes = ['site-nav__item', item.icon && 'site-nav__item--featured'];
+
+          const icon = item.icon === 'player' && (
+            <svg class="site-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 21a8 8 0 0 1 16 0"></path>
+            </svg>
+          );
+
+          if (!item.items) {
+            return (
+              <li class:list={classes}>
+                <a class="site-nav__link" href={url(item.href!)} aria-current={active ? 'page' : undefined}>
+                  {icon}{item.label}
+                </a>
+              </li>
+            );
+          }
+
+          const panelId = `nav-panel-${index}`;
+          return (
+            <li class:list={[...classes, 'site-nav__item--menu']} data-nav-menu>
+              <button
+                class:list={['site-nav__link', 'site-nav__trigger', active && 'is-active']}
+                type="button"
+                aria-expanded="false"
+                aria-controls={panelId}
+              >
+                {icon}{item.label}
+                <svg class="site-nav__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+              <ul class="site-nav__panel" id={panelId}>
+                {item.items.map((link) => (
+                  <li>
+                    <a href={url(link.href)} aria-current={isActive(link.href) ? 'page' : undefined}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<script>
+  // Выпадающие меню: открываются по наведению (CSS) и по нажатию/клавиатуре (здесь).
+  const menus = [...document.querySelectorAll<HTMLElement>('[data-nav-menu]')];
+
+  const setOpen = (menu: HTMLElement, open: boolean) => {
+    menu.querySelector('button')?.setAttribute('aria-expanded', String(open));
+  };
+  const closeAll = (except?: HTMLElement) => menus.forEach((m) => m !== except && setOpen(m, false));
+
+  for (const menu of menus) {
+    const button = menu.querySelector('button')!;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      closeAll(menu);
+      setOpen(menu, open);
+    });
+    // Фокус ушёл за пределы меню (Tab) — закрываем.
+    menu.addEventListener('focusout', (event) => {
+      if (!menu.contains(event.relatedTarget as Node | null)) setOpen(menu, false);
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(menu, false);
+        button.focus();
+      }
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!menus.some((m) => m.contains(event.target as Node))) closeAll();
+  });
+</script>

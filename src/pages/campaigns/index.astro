@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/common/PageHeader.astro';
+import EntityCard from '../../components/common/EntityCard.astro';
+import { published, hrefFor, byTitle } from '../../lib/content';
+import { campaignStatus, badge } from '../../lib/labels';
+import { formatWorldDate } from '../../lib/calendar';
+
+const campaigns = (await published('campaigns')).sort(byTitle);
+---
+
+<BaseLayout title="Кампании">
+  <PageHeader
+    title="Кампании"
+    summary="Команды игроков. Игры идут независимо, но в одном мире: глобальные события одной кампании видны остальным."
+  />
+
+  {campaigns.length === 0 && <p class="empty">Кампаний пока нет.</p>}
+
+  <div class="card-grid">
+    {campaigns.map((c) => (
+      <EntityCard
+        href={hrefFor('campaigns', c.id)}
+        title={c.data.title}
+        summary={c.data.summary}
+        meta={`Игроки: ${c.data.players.join(', ') || '—'}`}
+        image={c.data.image}
+        badges={[
+          badge(campaignStatus, c.data.status),
+          ...((c.data.currentDate ?? c.data.startDate)
+            ? [{ label: formatWorldDate((c.data.currentDate ?? c.data.startDate)!), tone: 'plain' as const }]
+            : []),
+        ]}
+      />
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+// Интерактивная карта мира. Метки берутся из локаций, у которых заполнено поле map.
+// Использование:
+//   <WorldMap />                         — полная карта
+//   <WorldMap focus="example-city" />    — карта, центрированная на локации
+import { mapConfig, mapMarkers } from '../../lib/map';
+import { published, byTitle } from '../../lib/content';
+import { locationType } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+interface Props {
+  focus?: string;
+  height?: string;
+  // minimal — без переключателя слоёв и масштабирования колесом (для карт внутри статей).
+  controls?: 'full' | 'minimal';
+  class?: string;
+}
+
+const { focus, height, controls = focus ? 'minimal' : 'full', class: className } = Astro.props;
+const config = mapConfig();
+const markers = await mapMarkers();
+
+// Данные для редактора точек: только на сервере разработки и только на полной карте.
+const editor =
+  import.meta.env.DEV && controls === 'full'
+    ? {
+        endpoint: url('/__map-editor'),
+        types: locationType,
+        locations: (await published('locations')).sort(byTitle).map((l) => ({
+          id: l.id,
+          title: l.data.title,
+          type: l.data.type,
+          placed: Boolean(l.data.map),
+        })),
+      }
+    : undefined;
+---
+
+<div
+  class:list={['world-map', className]}
+  data-world-map
+  data-config={JSON.stringify(config)}
+  data-markers={JSON.stringify(markers)}
+  data-focus={focus}
+  data-controls={controls}
+  data-editor={editor && JSON.stringify(editor)}
+  style={height ? `--map-height: ${height}` : undefined}
+  role="region"
+  aria-label="Карта мира"
+>
+</div>
+
+<script>
+  import { initWorldMap } from './world-map';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-world-map]')) {
+    initWorldMap(el);
+  }
+</script>

@@ -1,0 +1,94 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import WorldMap from '../../components/map/WorldMap.astro';
+import ChangeHistory from '../../components/lore/ChangeHistory.astro';
+import { published, resolveRef, hrefFor, refIds, byTitle, type Link } from '../../lib/content';
+import { locationType } from '../../lib/labels';
+import { changesFor, current, type Change } from '../../lib/world-state';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const locations = await published('locations');
+  return locations.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+const all = await published('locations');
+
+// Цепочка родителей для «хлебных крошек»: Континент › Регион › ...
+const chain: Link[] = [];
+let parentId = data.parent?.id;
+while (parentId && chain.length < 10) {
+  const parent = all.find((l) => l.id === parentId);
+  if (!parent) break;
+  chain.unshift({ href: hrefFor('locations', parent.id), title: parent.data.title });
+  parentId = parent.data.parent?.id;
+}
+
+const children = all
+  .filter((l) => l.data.parent?.id === entry.id)
+  .sort(byTitle)
+  .map((l) => ({ href: hrefFor('locations', l.id), title: l.data.title }));
+
+// Контроль над локацией может смениться в результате события.
+const changes = await changesFor('locations', entry.id);
+const controller = String(current(changes, 'controlledBy', data.controlledBy?.id ?? ''));
+const controlledBy = controller && controller !== 'none' ? await resolveRef({ collection: 'factions', id: controller }) : undefined;
+
+const npcsHere = (await published('npcs'))
+  .filter((npc) => npc.data.location?.id === entry.id)
+  .sort(byTitle)
+  .map((npc) => ({ href: hrefFor('npcs', npc.id), title: npc.data.title }));
+
+const eventsHere = (await published('events'))
+  .filter((e) => refIds(e.data.locations).includes(entry.id))
+  .map((e) => ({ href: hrefFor('events', e.id), title: e.data.title }));
+
+const factionTitles = new Map((await published('factions')).map((f) => [f.id, f.data.title]));
+const describe = (c: Change) => {
+  if (c.field === 'controlledBy') {
+    return c.value === 'none' ? 'Контроль: нет' : `Контроль: ${factionTitles.get(String(c.value)) ?? c.value}`;
+  }
+  return `${c.field}: ${c.value}`;
+};
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow={locationType[data.type]}
+  summary={data.summary}
+  breadcrumbs={[{ href: url('/locations/'), title: 'География' }, ...chain]}
+>
+  <Content />
+
+  <Fragment slot="after">
+    {data.map && (
+      <section class="section">
+        <div class="section__title">
+          <h2>На карте</h2>
+          <a href={`${url('/map/')}?focus=${entry.id}`}>Открыть большую карту</a>
+        </div>
+        <WorldMap focus={entry.id} height="360px" />
+      </section>
+    )}
+  </Fragment>
+
+  <Fragment slot="aside">
+    <Facts
+      image={data.image && url(data.image)}
+      facts={[
+        { label: 'Тип', value: locationType[data.type] },
+        { label: 'Входит в', links: chain.slice(-1) },
+        { label: 'Контроль', links: controlledBy ? [controlledBy] : [] },
+        { label: 'Включает', links: children },
+        { label: 'Персонажи', links: npcsHere },
+        { label: 'События', links: eventsHere },
+      ]}
+    />
+    <ChangeHistory changes={changes} describe={describe} />
+  </Fragment>
+</EntryLayout>

@@ -1,0 +1,34 @@
+---
+import { render } from 'astro:content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import Facts from '../../components/common/Facts.astro';
+import { published } from '../../lib/content';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const deities = await published('deities');
+  return deities.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const data = entry.data;
+---
+
+<EntryLayout
+  title={data.title}
+  eyebrow={data.rank}
+  summary={data.summary}
+  breadcrumbs={[{ href: url('/deities/'), title: 'Боги' }]}
+>
+  <Content />
+  <Facts
+    slot="aside"
+    image={data.image && url(data.image)}
+    facts={[
+      { label: 'Ранг', value: data.rank },
+      { label: 'Домен', value: data.domains },
+      { label: 'Символ', value: data.symbol },
+    ]}
+  />
+</EntryLayout>

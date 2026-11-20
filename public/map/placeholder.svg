@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8192 8192" width="8192" height="8192">
+  <!-- Временная карта. Замените своей картой и обновите размеры в src/data/map.json. -->
+  <defs>
+    <radialGradient id="sea" cx="50%" cy="50%" r="70%">
+      <stop offset="0" stop-color="#1d3557"/>
+      <stop offset="1" stop-color="#0d1b2e"/>
+    </radialGradient>
+    <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7d8f5a"/>
+      <stop offset="0.6" stop-color="#9c9563"/>
+      <stop offset="1" stop-color="#b59f6b"/>
+    </linearGradient>
+    <pattern id="grid" width="512" height="512" patternUnits="userSpaceOnUse">
+      <path d="M512 0H0V512" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="6"/>
+    </pattern>
+  </defs>
+  <rect width="8192" height="8192" fill="url(#sea)"/>
+  <rect width="8192" height="8192" fill="url(#grid)"/>
+  <path d="M2300 2600 C2700 1900 3800 1700 4600 2000 C5400 2300 6100 2100 6300 2900
+           C6500 3700 5900 4100 6100 4800 C6300 5600 5500 6300 4600 6100
+           C3800 5900 3500 6500 2700 6100 C1900 5700 2200 4900 1900 4300
+           C1600 3600 1900 3200 2300 2600 Z"
+        fill="url(#land)" stroke="#e8dcb5" stroke-width="18" stroke-opacity="0.6"/>
+  <path d="M6700 1500 C7000 1300 7400 1450 7300 1800 C7200 2150 6800 2100 6700 1500 Z"
+        fill="url(#land)" stroke="#e8dcb5" stroke-width="12" stroke-opacity="0.6"/>
+  <path d="M3200 3400 C3500 3300 3700 3600 3900 3500 M4700 4600 C4900 4400 5200 4500 5300 4300"
+        fill="none" stroke="#5b6b45" stroke-width="40" stroke-linecap="round" opacity="0.6"/>
+  <g transform="translate(7300 7100)" fill="none" stroke="#e8dcb5" stroke-opacity="0.5" stroke-width="16">
+    <circle r="360"/>
+    <path d="M0 -480V480M-480 0H480"/>
+    <path d="M0 -480L90 0L0 480L-90 0Z" fill="#e8dcb5" fill-opacity="0.25"/>
+  </g>
+</svg>
